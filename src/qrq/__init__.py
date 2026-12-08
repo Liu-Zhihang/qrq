@@ -26,9 +26,25 @@ from .index import TREE_KINDS, AccessPlan, ClassicalAccess, SpatioTemporalIndex
 from .prices import L1, UNIT, PriceTable, decompose_quantum_cost, route_cost, route_costs
 from .records import POINT, backend_arrays, load_points, make_points, save_points, validate_points
 from .routes import CLASSICAL_ROUTES, QRQ_FW, ROUTES, AccessRoute, evaluate_routes
+from .semantic_circuits import interval_set_circuit, signed_embedding_ball_circuit
 from .workload import Window, WindowGrid, adjacent_pairs, classify_pair, register_windows
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
+
+_SEMANTIC_BACKEND_ATTRS = ("SemanticTrajectoryTree3D", "SemanticTrajectoryTree4D")
+
+
+def __getattr__(name: str):
+    if name in _SEMANTIC_BACKEND_ATTRS:
+        try:
+            from . import _qrq_semantic
+        except ImportError as exc:
+            raise ImportError(
+                "qrq._qrq_semantic is not built; install qrange/qrq with a C++17 toolchain ('pip install .')."
+            ) from exc
+        return getattr(_qrq_semantic, name)
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
 
 __all__ = [
     "AccessPlan",
@@ -42,6 +58,8 @@ __all__ = [
     "Predicate",
     "QRQ_FW",
     "ROUTES",
+    "SemanticTrajectoryTree3D",
+    "SemanticTrajectoryTree4D",
     "SpaceTimeBox",
     "SpatioTemporalIndex",
     "TREE_KINDS",
@@ -56,6 +74,7 @@ __all__ = [
     "evaluate_routes",
     "evaluate_window",
     "include_amplified",
+    "interval_set_circuit",
     "load_points",
     "make_points",
     "register_windows",
@@ -63,5 +82,6 @@ __all__ = [
     "route_costs",
     "save_points",
     "select_envelope",
+    "signed_embedding_ball_circuit",
     "validate_points",
 ]

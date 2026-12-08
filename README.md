@@ -42,9 +42,11 @@ matching records. Both routes return the same result set.
 ## Install
 
 Requirements: Python >= 3.10, a C++17 compiler, CMake >= 3.15.
+The PyPI distribution name is **`qrange`**, while the Python import module is **`qrq`**:
 
 ```bash
-pip install .            # builds the extension qrq._qrq_matched
+pip install qrange       # installs from PyPI (import as `import qrq`)
+pip install .            # builds qrq._qrq_matched and qrq._qrq_semantic from source
 pip install ".[test]"    # adds pytest and pandas
 ```
 
@@ -127,13 +129,43 @@ cohort = sweep.cohort_from_reproduction(reproduce("/path/to/evidence"))
 tables = sweep.sweep(cohort, sweep.price_grid())   # 45 points, L1 first
 ```
 
+## Semantic trees and reversible predicate circuits (0.3.0)
+
+Version 0.3.0 extends the core with a compiled semantic trajectory backend
+(`qrq.SemanticTrajectoryTree3D` and `qrq.SemanticTrajectoryTree4D`) and
+constant-folded reversible Boolean predicate circuits (`qrq.semantic_circuits`):
+
+```python
+import numpy as np
+import qrq
+
+# Synthesize a reversible category-interval disjunction oracle in {X, CX, CCX}
+circ = qrq.interval_set_circuit(cat_bits=8, intervals=[(1, 3), (10, 12)])
+print(circ["qubits"], circ["ancillas"], circ["counts"])
+
+# Build 3-D summary-pruned and native 4-D semantic trajectory indexes
+n = 1024
+rng = np.random.default_rng(42)
+starts = rng.uniform(0.0, 0.9, size=(n, 3))
+ends = np.clip(starts + rng.uniform(0.0, 0.05, size=(n, 3)), 0.0, 1.0)
+trajs = np.arange(n, dtype=np.int64) // 4
+cats = rng.integers(0, 16, size=n, dtype=np.int32)
+emb = rng.integers(-8, 8, size=(n, 16), dtype=np.int16)
+
+tree3d = qrq.SemanticTrajectoryTree3D(starts, ends, trajs, cats, emb, 4, "packed_rtree")
+tree4d = qrq.SemanticTrajectoryTree4D(starts, ends, trajs, cats, emb, 4, "packed_rtree")
+res = tree3d.query_category(0.1, 0.6, 0.1, 0.6, 0.1, 0.6, [(1, 3)], mode="sum", verify=True)
+print(res["k_S"], res["classical_io"], res["scan_slots"], res["internal_witness"])
+```
+
 ## Ecosystem and specifications
 
-qrq is meant to be the shared core for quantum range queries over
-spatio-temporal and, later, semantic records from any domain: mobility
-traces, ocean drifters, wildlife tracks, places and their descriptions.
-Version 0.2.0 is the frozen reference for the accompanying manuscript;
-extensions are specified before they are implemented:
+qrq is the shared core for quantum range queries over spatio-temporal and
+semantic records from any domain: mobility traces, ocean drifters, wildlife
+tracks, places and their descriptions. Version 0.2.0 (`qrange==0.2.0`) remains
+the frozen spatio-temporal reference release, while 0.3.0 (`qrange==0.3.0`)
+adds the 3-D/4-D semantic trajectory backend and reversible semantic predicate
+circuits:
 
 * `docs/specs/records.md`: point records (implemented) and place (POI)
   records with per-row licences, sidecars and dataset manifests;
@@ -147,20 +179,21 @@ The release plan is in `docs/roadmap.md`; contribution rules are in
 
 ## Reproducibility
 
-* The C++ backend and the core Python resource code are vendored from the
-  reference implementation with unchanged algorithms. Every vendored file,
-  its original SHA-256 and every edit are listed in
-  `provenance/vendored_sources.json`; the test suite checks these hashes.
+* The 3-D C++ backend (`cpp/trajectory_trees_3d.cpp`) and the core Python
+  resource code are vendored from the reference implementation with unchanged
+  algorithms. Every vendored file, its original SHA-256 and every edit are
+  listed in `provenance/vendored_sources.json`; the test suite checks these
+  hashes.
 * The synthetic test suite runs anywhere and needs no study data. Reproducing
   a published study is the job of a separate package that depends on a pinned
   qrq version and reads that study's evidence.
 
 ## Repository layout
 
-    cpp/                  C++ backend (vendored, byte-identical)
-    src/qrq/              Python package
+    cpp/                  C++17 backends (_qrq_matched and _qrq_semantic)
+    src/qrq/              Python package and reversible semantic circuits
     src/qrq/_vendor/      vendored reference modules
-    src/qrq/semantic/     experimental semantic-predicate interfaces
+    src/qrq/semantic/     semantic indexes, encoders and circuit exports
     provenance/           vendored-source manifest
     docs/                 interfaces and roadmap
     docs/specs/           draft specifications: records, semantic predicates, plugins

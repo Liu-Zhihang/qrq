@@ -3,6 +3,36 @@
 All notable changes are listed here. Versions follow semantic versioning;
 within 0.x the stable core is defined in `docs/specs/plugins.md`, section 6.
 
+## 0.3.0 - 2026-12-09
+
+Adds the compiled 3-D/4-D semantic trajectory tree backend and constant-folded
+reversible semantic predicate circuits, while preserving 100% backward
+compatibility with the 0.2.0 spatio-temporal resource-accounting core.
+
+### Added
+
+* `qrq._qrq_semantic` (re-exported via `qrq` and `qrq.semantic`): compiled C++17
+  `SemanticTrajectoryTree3D` (node-level category summaries, internal-node
+  existence witnesses, signed quantized embedding outer-envelope pruning, and
+  multi-threaded batch query evaluation) and native 4-D
+  `SemanticTrajectoryTree4D` across `packed_rtree`, `tb_tree`, and `kd_tree`.
+* `qrq.semantic_circuits` (re-exported via `qrq.semantic`): constant-folded
+  reversible Boolean predicate synthesis lowered to exact `{X, CX, CCX}` with
+  clean ancilla uncomputation, including `interval_set_circuit` for multi-interval
+  taxonomy disjunctions, `signed_embedding_ball_circuit` for offset-binary signed
+  inner-product thresholds, and bit-sliced truth-table/ancilla verifiers.
+* Synthetic verification suite `tests/test_semantic_synthetic.py` covering
+  exhaustive and 10,000-vector bit-sliced circuit verification, brute-force
+  answer and witness coverage across 3-D/4-D trees, and multi-predicate batch
+  equivalence.
+
+### Changed
+
+* PyPI distribution metadata uses `name = "qrange"` (`pip install qrange`),
+  while the Python import package remains `import qrq`.
+* `CMakeLists.txt` guards `-O2` for non-MSVC toolchains so source builds succeed
+  cleanly across Linux, macOS, and Windows C++17 compilers.
+
 ## 0.2.0 - 2026-10-20
 
 Reference release for the accompanying manuscript. No published number

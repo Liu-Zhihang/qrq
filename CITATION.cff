@@ -1,9 +1,9 @@
 cff-version: 1.2.0
 message: "If you use this software, please cite it as below."
-title: "qrq: quantum range queries over space-time point records"
+title: "qrq (qrange): quantum range queries over spatio-temporal and semantic trajectory records"
 type: software
-version: 0.2.0
-date-released: 2026-10-20
+version: 0.3.0
+date-released: 2026-12-09
 license: MIT
 authors:
   - name: "Anonymous for double-blind review"

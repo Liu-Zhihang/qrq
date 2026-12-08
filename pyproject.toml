@@ -3,9 +3,9 @@ requires = ["scikit-build-core>=0.11", "pybind11>=2.12"]
 build-backend = "scikit_build_core.build"
 
 [project]
-name = "qrq"
-version = "0.2.0"
-description = "Quantum range queries over space-time point records: matched classical and quantum access-route resource accounting."
+name = "qrange"
+version = "0.3.0"
+description = "Quantum range queries over spatio-temporal and semantic trajectory records: matched classical and quantum access-route resource accounting."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -16,11 +16,18 @@ classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
     "Operating System :: POSIX :: Linux",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
     "Programming Language :: C++",
     "Programming Language :: Python :: 3",
     "Topic :: Scientific/Engineering :: Information Analysis",
 ]
 dependencies = ["numpy>=1.23"]
+
+[project.urls]
+Homepage = "https://github.com/Liu-Zhihang/qrq"
+Repository = "https://github.com/Liu-Zhihang/qrq"
+Changelog = "https://github.com/Liu-Zhihang/qrq/blob/main/CHANGELOG.md"
 
 [project.optional-dependencies]
 test = ["pytest>=7", "pandas>=1.5"]
